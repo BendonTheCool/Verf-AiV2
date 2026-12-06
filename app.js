@@ -43,16 +43,28 @@ if (pageMode !== 'links') {
   if (statusLabel) statusLabel.textContent = pageMode === 'photo' ? 'Photo' : 'Video';
 }
 
-fetch('/api/status')
+fetch('api/status')
   .then(response => response.json())
   .then(status => {
     const badge = document.getElementById('device-status');
+    const limits = status.scan_limits;
+    if (limits) {
+      const fmt = value => Number(value).toLocaleString('en-US');
+      const options = document.querySelectorAll('#scan-mode option');
+      if (options[0]) options[0].textContent = `Standard · up to ${fmt(limits.standard)} frames`;
+      if (options[1]) options[1].textContent = `Thorough · up to ${fmt(limits.thorough)} frames`;
+      const scanFact = document.querySelectorAll('.limits-side strong')[1];
+      if (scanFact) scanFact.textContent = `Standard ${fmt(limits.standard)} · Thorough ${fmt(limits.thorough)} frames max`;
+    }
+    const where = status.hosted ? 'SERVER' : 'LOCAL';
     if (!status.model_installed) {
-      badge.innerHTML = '<span class="status-dot" style="background:#c59151"></span> MODEL SETUP NEEDED';
+      badge.innerHTML = status.hosted
+        ? '<span class="status-dot" style="background:#c59151"></span> MODEL DOWNLOADS ON FIRST USE'
+        : '<span class="status-dot" style="background:#c59151"></span> MODEL SETUP NEEDED';
       return;
     }
     const color = status.cuda ? '#78a98a' : '#c59151';
-    badge.innerHTML = `<span class="status-dot" style="background:${color}"></span> ${status.cuda ? 'LOCAL GPU READY' : 'LOCAL CPU READY'} · ${escapeHtml(status.device)}`;
+    badge.innerHTML = `<span class="status-dot" style="background:${color}"></span> ${where} ${status.cuda ? 'GPU' : 'CPU'} READY · ${escapeHtml(status.device)}`;
   })
   .catch(() => { document.getElementById('device-status').textContent = 'LOCAL SERVER OFFLINE'; });
 
@@ -96,7 +108,7 @@ function selectFile(file) {
   body.append('file', file);
   body.append('job_id', jobId);
   body.append('scan_mode', scanMode.value);
-  sendAnalysis(body, jobId, '/api/analyze');
+  sendAnalysis(body, jobId, 'api/analyze');
 }
 
 function submitLink(event) {
@@ -147,7 +159,7 @@ function submitLink(event) {
   body.append('url', link);
   body.append('job_id', jobId);
   body.append('scan_mode', scanMode.value);
-  sendAnalysis(body, jobId, '/api/analyze-link');
+  sendAnalysis(body, jobId, 'api/analyze-link');
 }
 
 function sendAnalysis(body, jobId, endpoint) {
@@ -188,7 +200,7 @@ function startProgressPolling(jobId) {
   const update = async () => {
     if (activeJobId !== jobId) return;
     try {
-      const response = await fetch(`/api/progress/${encodeURIComponent(jobId)}`, { cache: 'no-store' });
+      const response = await fetch(`api/progress/${encodeURIComponent(jobId)}`, { cache: 'no-store' });
       if (!response.ok) return;
       const data = await response.json();
       if (activeJobId !== jobId) return;

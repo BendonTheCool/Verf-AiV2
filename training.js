@@ -1,8 +1,8 @@
 const samples = [
-  { src: '/training_samples/real_1.mp4', label: 'real' },
-  { src: '/training_samples/real_2.mp4', label: 'real' },
-  { src: '/training_samples/fake_1.mp4', label: 'fake' },
-  { src: '/training_samples/fake_2.mp4', label: 'fake' }
+  { src: 'training_samples/real_1.mp4', label: 'real' },
+  { src: 'training_samples/real_2.mp4', label: 'real' },
+  { src: 'training_samples/fake_1.mp4', label: 'fake' },
+  { src: 'training_samples/fake_2.mp4', label: 'fake' }
 ];
 const video = document.getElementById('game-video');
 const buttons = [...document.querySelectorAll('[data-guess]')];

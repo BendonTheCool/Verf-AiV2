@@ -7,7 +7,7 @@ const reset = document.getElementById('voice-reset');
 const state = document.getElementById('voice-state');
 let previewUrl;
 
-fetch('/api/status').then(response => response.json()).then(status => {
+fetch('api/status').then(response => response.json()).then(status => {
   const label = document.getElementById('voice-device');
   label.innerHTML = status.audio_dependencies_installed
     ? `<span class="status-dot"></span> ${status.cuda ? 'LOCAL GPU READY' : 'LOCAL CPU READY'} · ${escapeHtml(status.device)}`
@@ -45,7 +45,7 @@ async function analyze(file) {
   const body = new FormData();
   body.append('file', file);
   try {
-    const response = await fetch('/api/analyze-audio', { method: 'POST', body });
+    const response = await fetch('api/analyze-audio', { method: 'POST', body });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || 'Voice analysis could not be completed.');
     showResult(data);

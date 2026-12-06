@@ -35,9 +35,33 @@ The voice page uses the Apache-2.0 `MelodyMachine/Deepfake-audio-detection` Wav2
 
 The recognition game uses four short sample clips copied from the existing `Real Examples` and `Fake Examples` folders. The quiz reveals the example-folder label after each guess. Practice is educational only; it is not a reliable assessment of a user's ability to identify manipulated media.
 
+## Run with Streamlit
+
+`streamlit_app.py` serves the same website through Streamlit: the original pages and API are mounted at `/site/`, and the Streamlit page at `/` shows them full-screen, so the site looks and works the same. To run it on this computer only:
+
+```powershell
+.\start-streamlit.ps1
+```
+
+Then open <http://127.0.0.1:8501>.
+
+### Deploy on Streamlit Community Cloud
+
+1. Push this folder to a GitHub repository.
+2. At <https://share.streamlit.io>, choose **Create app**, pick the repository and branch `main`, and set the main file path to `streamlit_app.py`.
+3. Under **Advanced settings**, choose **Python 3.12**. The CPU-only PyTorch wheels in `requirements.txt` are built for Python 3.12 on Linux.
+4. Deploy. The first start installs packages and downloads the face-model weights (about 270 MB) from their pinned sources and checks their SHA-256 hashes. The voice model (about 380 MB) downloads the first time someone uses the voice tool.
+
+Differences when hosted:
+
+- Uploaded media is processed on Streamlit's servers, not the visitor's device. A notice bar at the top says so. Temporary copies are still deleted after analysis.
+- Community Cloud has no GPU. On a CPU, video scans are limited to 48 frames (Standard) or 120 frames (Thorough), and a scan can still take a few minutes.
+- YouTube links need Deno, which is not available there; the other link platforms are unaffected.
+- The localhost-only request check is relaxed to accept the app's public address, but uploads from other websites are still refused.
+
 ## Video sampling and interpretation
 
-Videos can be scanned in Standard mode (up to 900 frames) or Thorough mode (up to 1,800 frames). Videos shorter than the selected limit are checked frame by frame; longer videos are sampled evenly across their duration. Thorough mode can take longer and gives denser coverage, but it does not guarantee that every manipulation will be detected. Unselected frames are skipped efficiently during decoding. The progress bar reports the scan as it runs. Uploaded-video results list high-signal moments you can select to seek the preview; linked-video results show timestamps to review in the original post. Save report downloads a JSON file with model metadata and frame scores, but does not include the uploaded media. Photos are analyzed as one face crop. Video uploads are streamed to a temporary local file, and only one GPU inference job runs at a time.
+Videos can be scanned in Standard mode (up to 900 frames) or Thorough mode (up to 1,800 frames) on a CUDA GPU; without a GPU the limits are 48 and 120 frames. Videos shorter than the selected limit are checked frame by frame; longer videos are sampled evenly across their duration. Thorough mode can take longer and gives denser coverage, but it does not guarantee that every manipulation will be detected. Unselected frames are skipped efficiently during decoding. The progress bar reports the scan as it runs. Uploaded-video results list high-signal moments you can select to seek the preview; linked-video results show timestamps to review in the original post. Save report downloads a JSON file with model metadata and frame scores, but does not include the uploaded media. Photos are analyzed as one face crop. Video uploads are streamed to a temporary local file, and only one GPU inference job runs at a time.
 
 The displayed score is the model's raw DFDC-trained signal, not a calibrated real-world probability. Benchmark performance does not guarantee performance on newer generators, transformations, codecs, or unusual lighting. A score is one clue, not proof of authenticity.
 

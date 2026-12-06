@@ -22,8 +22,10 @@ WEIGHT_SHA256 = "9db77ab9318863e2f8ab287c8eb83c2232584b82dc2fb41f1d614ddd7900ccc
 YUNET_NAME = "face_detection_yunet_2023mar.onnx"
 YUNET_SHA256 = "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
 INPUT_SIZE = 380
-MAX_VIDEO_FRAMES = 900
-MAX_THOROUGH_VIDEO_FRAMES = 1800
+# EfficientNet-B7 at 380 px is roughly 100x slower on a CPU, so CPU-only hosts
+# (such as Streamlit Community Cloud) sample fewer frames to finish in minutes.
+MAX_VIDEO_FRAMES = 900 if DEVICE.type == "cuda" else 48
+MAX_THOROUGH_VIDEO_FRAMES = 1800 if DEVICE.type == "cuda" else 120
 BATCH_SIZE = 4
 _engine = None
 
@@ -59,6 +61,11 @@ def load_engine():
     global _engine
     if _engine is not None:
         return _engine
+    if not (MODELS / WEIGHT_NAME).is_file() or not (MODELS / YUNET_NAME).is_file():
+        # Hosted deployments do not run setup.ps1; fetch the pinned weights instead.
+        from model_setup import ensure_models
+
+        ensure_models()
     weight_path = _verified_path(WEIGHT_NAME, WEIGHT_SHA256)
     yunet_path = _verified_path(YUNET_NAME, YUNET_SHA256)
 

@@ -1,0 +1,7 @@
+[browser]
+# Do not send Streamlit usage statistics.
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false

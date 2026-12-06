@@ -7,3 +7,6 @@ __pycache__/
 *.pyc
 server.log
 server-error.log
+.playwright-mcp/
+.streamlit/secrets.toml
+models/*.part

@@ -41,16 +41,36 @@ PROGRESS: dict[str, dict] = {}
 app = FastAPI(title="Verif-AI local analysis", docs_url=None, redoc_url=None)
 
 
+def hosted_mode() -> bool:
+    """True when served publicly (for example on Streamlit Community Cloud) instead of on 127.0.0.1."""
+    return os.environ.get("VERIFAI_HOSTED") == "1"
+
+
 @app.middleware("http")
 async def restrict_to_local_host(request: Request, call_next):
-    """Reject DNS-rebinding hosts and cross-site form posts to the local service."""
+    """Reject DNS-rebinding hosts and cross-site form posts to the service.
+
+    Locally, only requests addressed to this computer are accepted. When hosted,
+    any Host is accepted, but a POST must still come from a page on that same host.
+    """
     host = request.headers.get("host", "").split(":", 1)[0].strip("[]").lower()
-    if host not in ALLOWED_LOCAL_HOSTS:
-        return JSONResponse(status_code=421, content={"detail": "Verif-AI only accepts requests addressed to this computer."})
-    origin = request.headers.get("origin")
-    if request.method == "POST" and origin:
-        origin_host = urlsplit(origin).hostname
-        if origin_host not in ALLOWED_LOCAL_HOSTS:
+    if hosted_mode():
+        # A proxy may rewrite Host, so also accept the forwarded host, and trust the
+        # browser's own Sec-Fetch-Site verdict when it is present.
+        forwarded = request.headers.get("x-forwarded-host", "").split(",", 1)[0].split(":", 1)[0].strip().lower()
+        allowed_hosts = {host, forwarded} - {""}
+    else:
+        allowed_hosts = ALLOWED_LOCAL_HOSTS
+        if host not in allowed_hosts:
+            return JSONResponse(status_code=421, content={"detail": "Verif-AI only accepts requests addressed to this computer."})
+    if request.method == "POST":
+        fetch_site = request.headers.get("sec-fetch-site")
+        origin = request.headers.get("origin")
+        if fetch_site is not None:
+            cross_site = fetch_site not in {"same-origin", "none"}
+        else:
+            cross_site = bool(origin) and urlsplit(origin).hostname not in allowed_hosts
+        if cross_site:
             return JSONResponse(status_code=403, content={"detail": "Cross-site requests are not accepted."})
     return await call_next(request)
 
@@ -111,6 +131,8 @@ def status():
         "audio_model_loaded": bool(audio_module and audio_module.model_loaded()),
         "audio_dependencies_installed": all(importlib.util.find_spec(name) is not None for name in ("transformers", "librosa", "soundfile", "imageio_ffmpeg")),
         "project_root": str(ROOT),
+        "hosted": hosted_mode(),
+        "scan_limits": {"standard": MAX_VIDEO_FRAMES, "thorough": MAX_THOROUGH_VIDEO_FRAMES},
     }
 
 
