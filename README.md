@@ -49,7 +49,7 @@ Then open <http://127.0.0.1:8501>.
 
 1. Push this folder to a GitHub repository.
 2. At <https://share.streamlit.io>, choose **Create app**, pick the repository and branch `main`, and set the main file path to `streamlit_app.py`.
-3. Under **Advanced settings**, choose **Python 3.12**. The CPU-only PyTorch wheels in `requirements.txt` are built for Python 3.12 on Linux.
+3. Any Python version from 3.12 to 3.14 works. `requirements.txt` picks a matching CPU-only PyTorch build on Linux (2.2.2 for 3.12, 2.14.1 for 3.13 and 3.14).
 4. Deploy. The first start installs packages and downloads the face-model weights (about 270 MB) from their pinned sources and checks their SHA-256 hashes. The voice model (about 380 MB) downloads the first time someone uses the voice tool.
 
 Differences when hosted:
