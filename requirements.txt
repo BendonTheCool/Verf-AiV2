@@ -1,0 +1,14 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.9
+opencv-python-headless>=4.9
+pillow>=10
+numpy>=1.26,<2
+huggingface_hub>=0.20,<3
+timm==0.9.16
+yt-dlp[default]>=2025.11.12
+transformers>=4.41,<5
+protobuf>=4.25,<6
+librosa>=0.10,<0.12
+soundfile>=0.12
+imageio-ffmpeg>=0.4.9

@@ -1,0 +1,9 @@
+.venv/
+.uv-cache/
+.third_party/
+models/
+.matplotlib/
+__pycache__/
+*.pyc
+server.log
+server-error.log
